@@ -1,11 +1,11 @@
 [package]
-name = "mdgraph"
+name = "mdoracle"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 description = "Tag-indexed catalog, link validator, and TUI diff viewer for Markdown documentation."
 license = "MIT"
-repository = "https://github.com/kkshinkai/mdgraph"
+repository = "https://github.com/kkshinkai/mdoracle"
 
 [dependencies]
 anstream = "1.0"

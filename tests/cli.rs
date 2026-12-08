@@ -19,7 +19,7 @@ fn setup_sample_workspace() -> TempDir {
 
     write_file(
         root,
-        "mdgraph.yaml",
+        "mdoracle.yaml",
         r#"include:
   - docs/**/*.md
 
@@ -38,7 +38,7 @@ tags:
         "AGENTS.md",
         r#"# AGENTS
 
-Run `mdgraph tags` and `mdgraph list <tag1,tag2>`. See [Tokens](docs/auth/tokens.md#revocation).
+Run `mdoracle tags` and `mdoracle list <tag1,tag2>`. See [Tokens](docs/auth/tokens.md#revocation).
 "#,
     );
 
@@ -98,12 +98,12 @@ Details for database migration ordering.
 #[test]
 fn bare_command_prints_help_without_requiring_config() {
     let empty = TempDir::new().unwrap();
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(empty.path())
         .assert()
         .success()
-        .stdout(predicate::str::contains("Usage: mdgraph"))
+        .stdout(predicate::str::contains("Usage: mdoracle"))
         .stdout(predicate::str::contains("tags"))
         .stdout(predicate::str::contains("list"))
         .stdout(predicate::str::contains("check"));
@@ -113,7 +113,7 @@ fn bare_command_prints_help_without_requiring_config() {
 fn tags_prints_defined_tags_and_optional_counts() {
     let dir = setup_sample_workspace();
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .arg("tags")
@@ -129,7 +129,7 @@ fn tags_prints_defined_tags_and_optional_counts() {
             "storage  Database migrations, connection pooling, and backups.",
         ));
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .args(["tags", "--count"])
@@ -151,7 +151,7 @@ fn list_supports_comma_union_and_cwd_relative_paths() {
     let dir = setup_sample_workspace();
 
     // Comma-separated tags return the deduplicated union.
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .args(["list", "auth,storage"])
@@ -163,7 +163,7 @@ fn list_supports_comma_union_and_cwd_relative_paths() {
 
     // Running from a subdirectory prints paths relative to CWD.
     let sub = dir.path().join("src");
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(&sub)
         .args(["list", "auth"])
@@ -174,7 +174,7 @@ fn list_supports_comma_union_and_cwd_relative_paths() {
         ));
 
     // Unknown tag fails loudly.
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .args(["list", "nonexistent"])
@@ -187,7 +187,7 @@ fn list_supports_comma_union_and_cwd_relative_paths() {
 fn check_passes_on_valid_workspace_and_catches_errors() {
     let dir = setup_sample_workspace();
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .arg("check")
@@ -210,7 +210,7 @@ See [missing anchor](auth/tokens.md#no-such-heading) and [bad line](../src/route
 "#,
     );
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(dir.path())
         .arg("check")
@@ -231,14 +231,14 @@ fn subtags_require_defined_parent_cap_depth_and_rollup_cleanly() {
     let orphan = TempDir::new().unwrap();
     write_file(
         orphan.path(),
-        "mdgraph.yaml",
+        "mdoracle.yaml",
         r#"include:
   - docs/**/*.md
 tags:
   http/timeouts: Sub-tag without top-level parent.
 "#,
     );
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(orphan.path())
         .arg("tags")
@@ -252,7 +252,7 @@ tags:
     let deep = TempDir::new().unwrap();
     write_file(
         deep.path(),
-        "mdgraph.yaml",
+        "mdoracle.yaml",
         r#"include:
   - docs/**/*.md
 tags:
@@ -261,7 +261,7 @@ tags:
   http/timeouts/read: Too deep.
 "#,
     );
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(deep.path())
         .arg("tags")
@@ -276,7 +276,7 @@ tags:
     let ws = TempDir::new().unwrap();
     write_file(
         ws.path(),
-        "mdgraph.yaml",
+        "mdoracle.yaml",
         r#"include:
   - docs/**/*.md
 tags:
@@ -295,14 +295,14 @@ tags:
         "---\ndescription: Upstream read deadline configuration.\ntags: [http/timeouts]\n---\n\n# Timeouts\n",
     );
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(ws.path())
         .arg("check")
         .assert()
         .success();
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(ws.path())
         .args(["tags", "--count"])
@@ -315,7 +315,7 @@ tags:
             "http/timeouts  1  Connection and read timeouts.",
         ));
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(ws.path())
         .args(["list", "http/timeouts"])
@@ -324,7 +324,7 @@ tags:
         .stdout(predicate::str::contains("docs/timeouts.md"))
         .stdout(predicate::str::contains("docs/routing.md").not());
 
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(ws.path())
         .args(["list", "http"])
@@ -333,13 +333,13 @@ tags:
         .stdout(predicate::str::contains("docs/routing.md"))
         .stdout(predicate::str::contains("docs/timeouts.md"));
 
-    // Redundant `[http, http/timeouts]` in frontmatter fails `mdgraph check`.
+    // Redundant `[http, http/timeouts]` in frontmatter fails `mdoracle check`.
     write_file(
         ws.path(),
         "docs/timeouts.md",
         "---\ndescription: Upstream read deadline configuration.\ntags: [http, http/timeouts]\n---\n\n# Timeouts\n",
     );
-    Command::cargo_bin("mdgraph")
+    Command::cargo_bin("mdoracle")
         .unwrap()
         .current_dir(ws.path())
         .arg("check")
@@ -399,8 +399,8 @@ tags: [storage]
     );
     fs::remove_file(root.join("docs/storage/migrations.md")).unwrap();
 
-    let loaded = mdgraph::config::LoadedConfig::load(None, &root).unwrap();
-    let mut app = mdgraph::tui::App::new(loaded, None, root.clone(), "HEAD".to_string()).unwrap();
+    let loaded = mdoracle::config::LoadedConfig::load(None, &root).unwrap();
+    let mut app = mdoracle::tui::App::new(loaded, None, root.clone(), "HEAD".to_string()).unwrap();
 
     assert_eq!(app.dataset.total_changed_docs, 3);
     // Tabs: All, Tags, auth, http, storage (5 total).
@@ -412,7 +412,7 @@ tags: [storage]
     for tab_idx in 0..app.dataset.tabs.len() {
         app.active_tab = tab_idx;
         terminal
-            .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+            .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
             .unwrap();
     }
 
@@ -424,9 +424,9 @@ tags: [storage]
         .position(|d| d.rel_path == "docs/auth/tokens.md")
         .unwrap();
     let tok = &app.dataset.docs[tok_idx];
-    assert_eq!(tok.status, mdgraph::tui::data::ChangeKind::Modified);
+    assert_eq!(tok.status, mdoracle::tui::data::ChangeKind::Modified);
 
-    let hl = mdgraph::tui::highlight::Highlighter::new();
+    let hl = mdoracle::tui::highlight::Highlighter::new();
     let prepared = hl.prepare("md", &tok.old_source, &tok.new_source, None);
     assert!(prepared.has_diff);
     assert!(
@@ -470,7 +470,7 @@ Jump to [Retries](retries.md#retries).
 "#,
     );
 
-    let hl = mdgraph::tui::highlight::Highlighter::new();
+    let hl = mdoracle::tui::highlight::Highlighter::new();
     let src = fs::read_to_string(root.join("docs/auth/tokens.md")).unwrap();
     let prepared = hl.prepare("md", &src, &src, None);
 
@@ -510,12 +510,12 @@ Jump to [Retries](retries.md#retries).
     );
 
     // Verify Top Nav, two-click tag entry, inline link click, and Back/Forward buttons.
-    let loaded = mdgraph::config::LoadedConfig::load(None, &root).unwrap();
-    let mut app = mdgraph::tui::App::new(loaded, None, root, "HEAD".to_string()).unwrap();
+    let loaded = mdoracle::config::LoadedConfig::load(None, &root).unwrap();
+    let mut app = mdoracle::tui::App::new(loaded, None, root, "HEAD".to_string()).unwrap();
     let backend = ratatui::backend::TestBackend::new(100, 28);
     let mut terminal = ratatui::Terminal::new(backend).unwrap();
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
 
     // 1. Click "Tags" pill in Top Nav.
@@ -530,7 +530,7 @@ Jump to [Retries](retries.md#retries).
     assert_eq!(app.active_tab, 1);
     assert!(app.can_go_back());
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
 
     // 2. Click an unselected tag ("http", index 1) once -> selects it without leaving `Tags`;
@@ -555,7 +555,7 @@ Jump to [Retries](retries.md#retries).
     assert_eq!(app.active_tab, 3);
     assert_eq!(app.pinned_tag_tab, Some(3));
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
     assert_eq!(app.active_document_header().0, "docs/auth/retries.md");
 
@@ -569,7 +569,7 @@ Jump to [Retries](retries.md#retries).
         modifiers: KeyModifiers::NONE,
     });
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
     assert_eq!(app.active_document_header().0, "docs/auth/tokens.md");
 
@@ -598,7 +598,7 @@ Jump to [Retries](retries.md#retries).
     assert!(app.doc_h_scroll > 0);
     app.doc_h_scroll = 0;
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
 
     // 4. Click the inline Markdown link `[Retries](retries.md#retries)` in the Right pane.
@@ -625,7 +625,7 @@ Jump to [Retries](retries.md#retries).
         modifiers: KeyModifiers::NONE,
     });
     terminal
-        .draw(|frame| mdgraph::tui::ui::draw(frame, &mut app))
+        .draw(|frame| mdoracle::tui::ui::draw(frame, &mut app))
         .unwrap();
     assert_eq!(app.active_document_header().0, "docs/auth/retries.md");
 
@@ -672,12 +672,12 @@ fn tui_watcher_detects_file_and_git_commits_and_preserves_view_on_reload() {
             .unwrap();
     }
 
-    let loaded = mdgraph::config::LoadedConfig::load(None, &root).unwrap();
-    let mut watcher = mdgraph::tui::watch::WorkspaceWatcher::start(&loaded).unwrap();
-    let mut app = mdgraph::tui::App::new(loaded, None, root.clone(), "HEAD".to_string()).unwrap();
+    let loaded = mdoracle::config::LoadedConfig::load(None, &root).unwrap();
+    let mut watcher = mdoracle::tui::watch::WorkspaceWatcher::start(&loaded).unwrap();
+    let mut app = mdoracle::tui::App::new(loaded, None, root.clone(), "HEAD".to_string()).unwrap();
 
     // Navigate so `back_stack` and `doc_scroll` have state that must survive reloads.
-    app.follow_link(&mdgraph::tui::highlight::LinkTarget {
+    app.follow_link(&mdoracle::tui::highlight::LinkTarget {
         rel_path: "docs/auth/retries.md".to_string(),
         fragment: None,
     });
@@ -754,14 +754,14 @@ Updated live paragraph while TUI is open.
     assert_eq!(app.doc_scroll, 3);
     assert!(app.can_go_back());
 
-    // 3. Transient broken `mdgraph.yaml` pauses reload gracefully without dropping current state.
-    let valid_cfg = fs::read_to_string(root.join("mdgraph.yaml")).unwrap();
-    write_file(&root, "mdgraph.yaml", "include: [\n");
+    // 3. Transient broken `mdoracle.yaml` pauses reload gracefully without dropping current state.
+    let valid_cfg = fs::read_to_string(root.join("mdoracle.yaml")).unwrap();
+    write_file(&root, "mdoracle.yaml", "include: [\n");
     app.reload();
     assert!(app.reload_error.is_some());
     assert_eq!(app.dataset.docs.len(), 3);
 
-    write_file(&root, "mdgraph.yaml", &valid_cfg);
+    write_file(&root, "mdoracle.yaml", &valid_cfg);
     app.reload();
     assert!(app.reload_error.is_none());
 }

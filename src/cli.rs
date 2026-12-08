@@ -4,12 +4,12 @@ use clap::{Parser, Subcommand};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "mdgraph",
+    name = "mdoracle",
     version,
     about = "Tag-indexed catalog, link validator, and TUI viewer for Markdown documentation."
 )]
 pub struct Cli {
-    /// Path to mdgraph.yaml or a directory containing it (defaults to upward search from CWD).
+    /// Path to mdoracle.yaml or a directory containing it (defaults to upward search from CWD).
     #[arg(short, long, global = true, value_name = "PATH")]
     pub config: Option<PathBuf>,
 

@@ -5,7 +5,7 @@ use anyhow::{Context, Result, bail};
 use indexmap::IndexMap;
 use serde::Deserialize;
 
-pub const CONFIG_FILE_NAME: &str = "mdgraph.yaml";
+pub const CONFIG_FILE_NAME: &str = "mdoracle.yaml";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]

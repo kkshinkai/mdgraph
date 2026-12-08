@@ -1197,7 +1197,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdgraph"
+name = "mdoracle"
 version = "0.1.0"
 dependencies = [
  "anstream",

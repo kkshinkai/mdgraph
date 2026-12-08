@@ -1045,7 +1045,7 @@ pub fn run_tui(
     base_rev: String,
 ) -> Result<()> {
     if !io::stdout().is_terminal() || !io::stdin().is_terminal() {
-        bail!("'mdgraph tui' requires an interactive terminal (TTY)");
+        bail!("'mdoracle tui' requires an interactive terminal (TTY)");
     }
 
     let mut watcher = watch::WorkspaceWatcher::start(&loaded);

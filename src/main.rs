@@ -5,11 +5,11 @@ use std::process::ExitCode;
 
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
-use mdgraph::cli::{Cli, Command};
-use mdgraph::config::LoadedConfig;
-use mdgraph::graph::WorkspaceCatalog;
-use mdgraph::render::{RenderMode, render_check, render_list, render_tags};
-use mdgraph::tui::run_tui;
+use mdoracle::cli::{Cli, Command};
+use mdoracle::config::LoadedConfig;
+use mdoracle::graph::WorkspaceCatalog;
+use mdoracle::render::{RenderMode, render_check, render_list, render_tags};
+use mdoracle::tui::run_tui;
 
 fn main() -> ExitCode {
     match run() {

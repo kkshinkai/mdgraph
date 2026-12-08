@@ -3,6 +3,7 @@ use std::path::Path;
 
 use anstyle::{AnsiColor, Color, Effects, Style};
 use anyhow::{Result, bail};
+use unicode_width::UnicodeWidthStr;
 
 use crate::config::{tag_matches, to_cwd_rel};
 use crate::document::Diagnostic;
@@ -141,11 +142,15 @@ pub fn render_list(
         return Ok(String::new());
     }
 
-    let max_path_len = rows.iter().map(|(p, _)| p.len()).max().unwrap_or(0);
+    let max_path_width = rows
+        .iter()
+        .map(|(p, _)| UnicodeWidthStr::width(p.as_str()))
+        .max()
+        .unwrap_or(0);
     let mut out = String::new();
 
     match mode.term_width {
-        Some(tw) if max_path_len + 2 + 55 > tw => {
+        Some(tw) if max_path_width + 2 + 55 > tw => {
             for (path, desc) in rows {
                 let styled_path = paint(&path, KEY_STYLE, mode.styled);
                 let _ = writeln!(out, "{styled_path}");
@@ -155,9 +160,10 @@ pub fn render_list(
         maybe_tw => {
             for (path, desc) in rows {
                 let styled_path = paint(&path, KEY_STYLE, mode.styled);
-                let pad = " ".repeat(max_path_len.saturating_sub(path.len()));
+                let path_w = UnicodeWidthStr::width(path.as_str());
+                let pad = " ".repeat(max_path_width.saturating_sub(path_w));
                 let prefix = format!("{styled_path}{pad}  ");
-                write_wrapped_row(&mut out, &prefix, max_path_len + 2, &desc, maybe_tw);
+                write_wrapped_row(&mut out, &prefix, max_path_width + 2, &desc, maybe_tw);
             }
         }
     }
